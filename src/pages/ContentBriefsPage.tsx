@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -72,16 +72,33 @@ export default function ContentBriefsPage() {
 
     useEffect(() => { load(); }, [load]);
 
-    const filtered = items.filter(i =>
-        i.angle_name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.funnel_stage?.toLowerCase().includes(search.toLowerCase()) ||
-        i.psychological_angle?.toLowerCase().includes(search.toLowerCase())
-    );
+    const groupedByStage = useMemo(() => {
+        const query = search.toLowerCase();
 
-    const groupedByStage = FUNNEL_STAGES.reduce((acc, stage) => {
-        acc[stage] = filtered.filter(i => i.funnel_stage === stage);
-        return acc;
-    }, {} as Record<string, ContentBrief[]>);
+        // Initialize groups
+        const groups: Record<string, ContentBrief[]> = {};
+        for (const stage of FUNNEL_STAGES) {
+            groups[stage] = [];
+        }
+
+        // Single pass filtering and grouping
+        for (const item of items) {
+            const matchesSearch = !query ||
+                item.angle_name?.toLowerCase().includes(query) ||
+                item.funnel_stage?.toLowerCase().includes(query) ||
+                item.psychological_angle?.toLowerCase().includes(query);
+
+            if (matchesSearch && item.funnel_stage && groups[item.funnel_stage]) {
+                groups[item.funnel_stage].push(item);
+            }
+        }
+
+        return groups;
+    }, [items, search]);
+
+    const filtered = useMemo(() => {
+        return FUNNEL_STAGES.flatMap(stage => groupedByStage[stage]);
+    }, [groupedByStage]);
 
     const toggleStage = (stage: string) => {
         setCollapsedStages(prev => ({ ...prev, [stage]: !prev[stage] }));

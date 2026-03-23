@@ -52,7 +52,7 @@ export default function Layout({ children }: LayoutProps) {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex">
+        <div className="min-h-screen bg-body flex">
             {/* Mobile menu button */}
             <div className="fixed top-4 left-4 z-50 md:hidden">
                 <button
@@ -69,7 +69,7 @@ export default function Layout({ children }: LayoutProps) {
 
             {/* Sidebar */}
             <div
-                className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out md:translate-x-0 md:static md:inset-auto md:flex md:flex-col ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                className={`fixed inset-y-0 left-0 z-40 w-64 bg-sidebar border-r border-glass-border shadow-2xl transform transition-transform duration-300 ease-in-out md:translate-x-0 md:static md:inset-auto md:flex md:flex-col ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
                     }`}
             >
                 <div className="flex flex-col h-full">
@@ -79,11 +79,11 @@ export default function Layout({ children }: LayoutProps) {
                     </div>
 
                     {/* Workspace Selector */}
-                    <div className="px-4 py-4 border-b border-gray-200">
+                    <div className="px-4 py-4 border-b border-glass-border">
                         <div className="relative">
                             <button
                                 onClick={() => setIsWorkspaceDropdownOpen(!isWorkspaceDropdownOpen)}
-                                className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none"
+                                className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all focus:outline-none"
                                 disabled={isLoading}
                             >
                                 <span className="truncate">
@@ -93,7 +93,7 @@ export default function Layout({ children }: LayoutProps) {
                             </button>
 
                             {isWorkspaceDropdownOpen && (
-                                <div className="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
+                                <div className="absolute top-full left-0 w-full mt-2 bg-slate-900 border border-glass-border rounded-lg shadow-2xl z-50 max-h-60 overflow-y-auto backdrop-blur-xl">
                                     {workspaces.length === 0 ? (
                                         <div className="px-4 py-2 text-sm text-gray-500">
                                             <p className="mb-2">No workspaces found</p>
@@ -115,7 +115,7 @@ export default function Layout({ children }: LayoutProps) {
                                             <button
                                                 key={ws.id}
                                                 onClick={() => handleWorkspaceSelect(ws.id)}
-                                                className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${currentWorkspace?.id === ws.id ? 'bg-blue-50 text-blue-600 font-medium' : 'text-gray-700'
+                                                className={`w-full text-left px-4 py-2.5 text-sm hover:bg-white/10 transition-colors ${currentWorkspace?.id === ws.id ? 'bg-primary/20 text-primary-light font-bold' : 'text-gray-400'
                                                     }`}
                                             >
                                                 {ws.name}
@@ -131,31 +131,31 @@ export default function Layout({ children }: LayoutProps) {
                     </div>
 
                     {/* User Info */}
-                    <div className="px-4 py-4 border-b border-gray-200 flex items-center">
-                        <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                    <div className="px-4 py-4 border-b border-glass-border flex items-center">
+                        <div className="h-9 w-9 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary-light font-bold shadow-glow">
                             {user?.name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
                         </div>
                         <div className="ml-3 overflow-hidden">
-                            <p className="text-sm font-medium text-gray-900 truncate">{user?.name || 'User'}</p>
-                            <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                            <p className="text-sm font-bold text-white truncate">{user?.name || 'User'}</p>
+                            <p className="text-[10px] text-gray-500 truncate uppercase tracking-tight">{user?.email}</p>
                         </div>
                     </div>
 
                     {/* Navigation Links */}
-                    <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
+                    <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
                         {navigation.map((item) => {
                             const isActive = location.pathname === item.href;
                             return (
                                 <Link
                                     key={item.name}
                                     to={item.href}
-                                    className={`group flex items-center px-2 py-2 text-sm font-medium rounded-md ${isActive
-                                        ? 'bg-blue-50 text-blue-600'
-                                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                    className={`group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all ${isActive
+                                        ? 'bg-primary/20 text-primary-light shadow-glow'
+                                        : 'text-gray-400 hover:bg-white/5 hover:text-white'
                                         }`}
                                 >
                                     <item.icon
-                                        className={`mr-3 h-5 w-5 flex-shrink-0 ${isActive ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-500'
+                                        className={`mr-3 h-5 w-5 flex-shrink-0 transition-colors ${isActive ? 'text-primary' : 'text-gray-500 group-hover:text-gray-300'
                                             }`}
                                         aria-hidden="true"
                                     />
@@ -166,13 +166,13 @@ export default function Layout({ children }: LayoutProps) {
                     </nav>
 
                     {/* Logout Button */}
-                    <div className="p-4 border-t border-gray-200">
+                    <div className="p-4 border-t border-glass-border">
                         <button
                             onClick={logout}
-                            className="flex items-center w-full px-2 py-2 text-sm font-medium text-gray-600 rounded-md hover:bg-gray-50 hover:text-gray-900 group"
+                            className="flex items-center w-full px-3 py-2 text-sm font-medium text-gray-400 rounded-lg hover:bg-white/5 hover:text-red-400 group transition-all"
                         >
                             <LogOut
-                                className="mr-3 h-5 w-5 text-gray-400 group-hover:text-gray-500"
+                                className="mr-3 h-5 w-5 text-gray-500 group-hover:text-red-400 transition-colors"
                                 aria-hidden="true"
                             />
                             Sign out
@@ -183,7 +183,7 @@ export default function Layout({ children }: LayoutProps) {
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col overflow-hidden">
-                <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6 md:p-8 pt-16 md:pt-8 w-full">
+                <main className="flex-1 overflow-x-hidden overflow-y-auto bg-body p-6 md:p-8 pt-16 md:pt-8 w-full">
                     {children}
                 </main>
             </div>

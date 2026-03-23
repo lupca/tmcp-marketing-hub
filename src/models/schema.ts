@@ -39,18 +39,18 @@ export interface MediaAsset extends BaseModel {
 
 export interface BrandIdentity extends BaseModel {
     workspace_id: string;
-    name: string;
+    brand_name: string;
     logo?: string; // Relation to media_assets
-    colors?: any; // JSON
-    typography?: any; // JSON
-    voice_tone?: string;
-    mission_statement?: string;
-    target_audience_summary?: string;
+    core_messaging?: any; // JSON
+    visual_assets?: any; // JSON
+    voice_and_tone?: any; // JSON
+    tagline?: string;
 }
 
 export interface CustomerPersona extends BaseModel {
     workspace_id: string;
-    name: string;
+    persona_name: string;
+    summary?: string;
     demographics?: any; // JSON
     psychographics?: any; // JSON
     pain_points?: string;

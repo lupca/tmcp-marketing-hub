@@ -7,6 +7,9 @@ export default {
     theme: {
         extend: {
             colors: {
+                primary: "var(--primary)",
+                body: "var(--bg-body)",
+                sidebar: "var(--bg-sidebar)",
                 glass: {
                     DEFAULT: "rgba(255, 255, 255, 0.05)",
                     hover: "rgba(255, 255, 255, 0.1)",

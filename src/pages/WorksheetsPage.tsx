@@ -151,7 +151,7 @@ export default function WorksheetsPage() {
     const getExpandedNames = (item: any, field: string) => {
         if (!item.expand || !item.expand[field]) return null;
         const refs = Array.isArray(item.expand[field]) ? item.expand[field] : [item.expand[field]];
-        return refs.map((r: any) => r.name).join(', ');
+        return refs.map((r: any) => r.brand_name || r.persona_name || r.name || r.id).join(', ');
     };
 
     return (
@@ -341,6 +341,7 @@ export default function WorksheetsPage() {
             {/* AI Generation Modal */}
             {aiModal && (
                 <WorksheetAIModal
+                    workspaceId={currentWorkspace!.id}
                     brandRefs={form.brandRefs}
                     customerRefs={form.customerRefs}
                     onClose={() => setAiModal(false)}

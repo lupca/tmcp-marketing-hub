@@ -379,14 +379,14 @@ export default function MediaAssetsPage() {
 
     return (
         <>
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-                <div className="p-6 border-b border-gray-200 flex flex-col lg:flex-row justify-between items-center gap-4">
-                    <h2 className="text-xl font-bold text-gray-900">Media Assets</h2>
+            <div className="glass-panel rounded-xl overflow-hidden">
+                <div className="p-6 border-b border-glass-border flex flex-col lg:flex-row justify-between items-center gap-4">
+                    <h2 className="text-xl font-bold text-white text-glow tracking-wide">Media Library</h2>
                     <div className="flex gap-2 w-full lg:w-auto">
                         <div className="relative flex-1 lg:flex-initial">
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
                             <input
-                                className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 w-full lg:w-64"
+                                className="pl-10 pr-4 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 w-full lg:w-64 text-white placeholder-gray-500 transition-all"
                                 placeholder="Search file/tags..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -394,24 +394,24 @@ export default function MediaAssetsPage() {
                         </div>
                         <select
                             aria-label="Filter by type"
-                            className="px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                            className="px-3 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-white transition-colors"
                             value={fileTypeFilter}
                             onChange={(e) => setFileTypeFilter(e.target.value as 'all' | MediaFileType)}
                         >
-                            <option value="all">All types</option>
-                            <option value="image">Image</option>
-                            <option value="video">Video</option>
-                            <option value="doc">Document</option>
+                            <option value="all" className="bg-slate-900">All types</option>
+                            <option value="image" className="bg-slate-900">Image</option>
+                            <option value="video" className="bg-slate-900">Video</option>
+                            <option value="doc" className="bg-slate-900">Document</option>
                         </select>
                         <button
-                            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
+                            className="flex items-center gap-2 px-4 py-2 bg-red-600/80 text-white rounded-lg hover:bg-red-500 transition-colors shadow-lg disabled:opacity-50"
                             disabled={selectedIds.length === 0}
                             onClick={() => void openBulkDelete()}
                         >
-                            <Trash2 size={18} /> <span className="hidden sm:inline">Delete Selected ({selectedIds.length})</span>
+                            <Trash2 size={18} /> <span className="hidden sm:inline">Delete ({selectedIds.length})</span>
                         </button>
                         <button
-                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                            className="flex items-center gap-2 px-4 py-2 bg-blue-600/80 text-white rounded-lg hover:bg-blue-500 transition-colors shadow-lg"
                             onClick={openCreate}
                         >
                             <Plus size={18} /> <span className="hidden sm:inline">New Asset</span>
@@ -424,40 +424,40 @@ export default function MediaAssetsPage() {
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                     </div>
                 ) : !currentWorkspace ? (
-                    <div className="flex flex-col items-center justify-center p-12 text-center text-gray-500">
-                        <h3 className="text-lg font-medium text-gray-900">No workspace selected</h3>
+                    <div className="flex flex-col items-center justify-center p-16 text-center text-gray-400">
+                        <h3 className="text-lg font-medium text-gray-200">No workspace selected</h3>
                         <p>Please select a workspace to manage media assets.</p>
                     </div>
                 ) : filteredItems.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center p-12 text-center text-gray-500">
-                        <FileImage size={48} className="mb-4 text-gray-300" />
-                        <h3 className="text-lg font-medium text-gray-900">No media assets yet</h3>
+                    <div className="flex flex-col items-center justify-center p-16 text-center text-gray-400">
+                        <FileImage size={48} className="mb-4 text-gray-500" />
+                        <h3 className="text-lg font-medium text-gray-200">No media assets yet</h3>
                         <p>Upload files to build your reusable media library.</p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full">
-                            <thead className="bg-gray-50 border-b border-gray-200">
-                                <tr>
-                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <thead>
+                                <tr className="border-b border-glass-border bg-white/5">
+                                    <th className="px-4 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
                                         <button
                                             type="button"
                                             aria-label="Select current page"
                                             onClick={toggleSelectCurrentPage}
-                                            className="text-gray-500 hover:text-gray-700"
+                                            className="text-gray-400 hover:text-white transition-colors"
                                         >
                                             {allCurrentPageSelected ? <CheckSquare size={16} /> : <Square size={16} />}
                                         </button>
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preview</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aspect Ratio</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tags</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Updated</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Preview</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Type</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Aspect Ratio</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Tags</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Updated</th>
+                                    <th className="px-6 py-4 text-right text-xs font-bold text-gray-400 uppercase tracking-wider px-10">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className="divide-y divide-glass-border">
                                 {pageItems.map((item) => {
                                     const mediaUrl = getMediaUrl(item);
                                     const tags = parseRecordTags(item.tags);
@@ -466,41 +466,41 @@ export default function MediaAssetsPage() {
                                     const isSelected = selectedIds.includes(item.id);
 
                                     return (
-                                        <tr key={item.id} className="hover:bg-gray-50">
+                                        <tr key={item.id} className="hover:bg-white/5 transition-colors group">
                                             <td className="px-4 py-4 whitespace-nowrap">
                                                 <button
                                                     type="button"
                                                     title={isSelected ? 'Unselect asset' : 'Select asset'}
                                                     onClick={() => toggleSelectItem(item.id)}
-                                                    className="text-gray-500 hover:text-gray-700"
+                                                    className="text-gray-400 hover:text-white transition-colors"
                                                 >
                                                     {isSelected ? <CheckSquare size={16} /> : <Square size={16} />}
                                                 </button>
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-gray-700">
+                                            <td className="px-6 py-4 text-sm text-gray-100">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="h-20 w-28 rounded border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden">
+                                                    <div className="h-20 w-28 rounded-lg border border-glass-border bg-black/40 flex items-center justify-center overflow-hidden shadow-inner backdrop-blur-sm">
                                                         {isImage && mediaUrl ? (
                                                             <img src={mediaUrl} alt={getFileName(item.file)} className="h-full w-full object-cover" />
                                                         ) : isVideo && mediaUrl ? (
                                                             <video className="h-full w-full object-cover" src={mediaUrl} controls muted preload="metadata" />
                                                         ) : (
-                                                            <div className="flex flex-col items-center gap-1 text-gray-700">
-                                                                <FileText size={18} className="text-gray-600" />
-                                                                <span className="text-[10px] font-semibold px-1 py-0.5 rounded bg-gray-200 text-gray-700">
+                                                            <div className="flex flex-col items-center gap-1 text-gray-400">
+                                                                <FileText size={18} className="text-gray-500" />
+                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/5 text-gray-400 uppercase tracking-widest border border-white/10">
                                                                     {getFileExtension(item.file)}
                                                                 </span>
                                                             </div>
                                                         )}
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <p className="font-medium text-gray-900 truncate max-w-[240px]">{getFileName(item.file)}</p>
+                                                        <p className="font-semibold text-gray-100 truncate max-w-[240px] group-hover:text-blue-400 transition-colors">{getFileName(item.file)}</p>
                                                         {mediaUrl && (
                                                             <a
                                                                 href={mediaUrl}
                                                                 target="_blank"
                                                                 rel="noreferrer"
-                                                                className="text-xs text-blue-600 hover:underline"
+                                                                className="text-xs text-blue-400 hover:text-blue-300 hover:underline transition-colors"
                                                             >
                                                                 Open file
                                                             </a>
@@ -508,28 +508,28 @@ export default function MediaAssetsPage() {
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 uppercase">{item.file_type}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{item.aspect_ratio || 'N/A'}</td>
-                                            <td className="px-6 py-4 text-sm text-gray-700">
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400 uppercase tracking-wide font-medium">{item.file_type}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">{item.aspect_ratio || 'N/A'}</td>
+                                            <td className="px-6 py-4 text-sm text-gray-400">
                                                 <div className="flex flex-wrap gap-1 max-w-[280px]">
                                                     {tags.length === 0 ? (
-                                                        <span className="text-gray-400">No tags</span>
+                                                        <span className="text-gray-500">No tags</span>
                                                     ) : (
                                                         tags.map((tag) => (
-                                                            <span key={`${item.id}-${tag}`} className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-700">
+                                                            <span key={`${item.id}-${tag}`} className="inline-flex items-center px-2 py-1 rounded-lg text-[10px] font-medium bg-white/5 text-gray-300 border border-white/10 uppercase tracking-wider">
                                                                 {tag}
                                                             </span>
                                                         ))
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{formatDate(item.updated)}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                <div className="flex justify-end gap-2">
-                                                    <button title="Edit" className="text-gray-400 hover:text-blue-600" onClick={() => openEdit(item)}>
+                                            <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-500">{formatDate(item.updated)}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
+                                                <div className="flex justify-end gap-2 px-4">
+                                                    <button title="Edit" className="p-1.5 text-gray-400 hover:text-blue-400 rounded-lg hover:bg-blue-500/10 transition-colors" onClick={() => openEdit(item)}>
                                                         <Edit2 size={16} />
                                                     </button>
-                                                    <button title="Delete" className="text-gray-400 hover:text-red-600" onClick={() => void openDelete(item)}>
+                                                    <button title="Delete" className="p-1.5 text-gray-400 hover:text-red-400 rounded-lg hover:bg-red-500/10 transition-colors" onClick={() => void openDelete(item)}>
                                                         <Trash2 size={16} />
                                                     </button>
                                                 </div>
@@ -543,21 +543,21 @@ export default function MediaAssetsPage() {
                 )}
 
                 {!loading && filteredItems.length > 0 && (
-                    <div className="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <p className="text-sm text-gray-600">
+                    <div className="px-6 py-4 border-t border-glass-border flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/5">
+                        <p className="text-sm text-gray-400">
                             Showing {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filteredItems.length)} of {filteredItems.length} assets
                         </p>
                         <div className="flex items-center gap-2">
                             <button
-                                className="px-3 py-1.5 text-sm border border-gray-300 rounded-md disabled:opacity-50"
+                                className="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50"
                                 disabled={currentPage <= 1}
                                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                             >
                                 Previous
                             </button>
-                            <span className="text-sm text-gray-700">Page {currentPage} / {totalPages}</span>
+                            <span className="text-sm font-medium text-gray-300">Page {currentPage} / {totalPages}</span>
                             <button
-                                className="px-3 py-1.5 text-sm border border-gray-300 rounded-md disabled:opacity-50"
+                                className="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50"
                                 disabled={currentPage >= totalPages}
                                 onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                             >
@@ -578,9 +578,9 @@ export default function MediaAssetsPage() {
                         setForm(defaultFormState);
                     }}
                     footer={
-                        <div className="flex justify-end gap-3">
+                        <div className="flex justify-end gap-3 pt-4 border-t border-glass-border">
                             <button
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+                                className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
                                 onClick={() => {
                                     if (saving) return;
                                     setModal(null);
@@ -591,63 +591,65 @@ export default function MediaAssetsPage() {
                                 Cancel
                             </button>
                             <button
-                                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-60"
+                                className="px-4 py-2 text-sm font-medium text-white bg-blue-600/80 rounded-lg hover:bg-blue-500 transition-colors shadow-lg disabled:opacity-60"
                                 onClick={() => void handleSave()}
                                 disabled={saving}
                             >
-                                {saving ? 'Saving...' : 'Save'}
+                                {saving ? 'Saving...' : 'Save Asset'}
                             </button>
                         </div>
                     }
                 >
-                    <div className="space-y-4">
+                    <div className="space-y-4 custom-scrollbar">
                         <div>
-                            <label htmlFor="media-file" className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="media-file" className="block text-sm font-medium text-gray-300 mb-1 tracking-wide">
                                 File {modal === 'create' ? '*' : '(optional)'}
                             </label>
-                            <input
-                                id="media-file"
-                                type="file"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                                onChange={handleFileSelect}
-                            />
+                            <div className="relative group">
+                                <input
+                                    id="media-file"
+                                    type="file"
+                                    className="w-full px-3 py-2 border border-glass-border rounded-lg bg-black/20 text-white file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:uppercase file:tracking-widest file:bg-white/10 file:text-gray-300 hover:file:bg-white/20 transition-all cursor-pointer"
+                                    onChange={handleFileSelect}
+                                />
+                            </div>
                             {modal === 'edit' && editItem && (
-                                <p className="mt-1 text-xs text-gray-500">Current file: {getFileName(editItem.file)}</p>
+                                <p className="mt-1.5 text-xs text-gray-500 italic">Current file: {getFileName(editItem.file)}</p>
                             )}
                             {form.file && (
-                                <p className="mt-1 text-xs text-gray-500">Selected file: {form.file.name}</p>
+                                <p className="mt-1.5 text-xs text-indigo-400 font-medium tracking-wide">Selected: {form.file.name}</p>
                             )}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label htmlFor="media-file-type" className="block text-sm font-medium text-gray-700 mb-1">
+                                <label htmlFor="media-file-type" className="block text-sm font-medium text-gray-300 mb-1 tracking-wide">
                                     File Type *
                                 </label>
                                 <select
                                     id="media-file-type"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-3 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-white transition-colors"
                                     value={form.fileType}
                                     onChange={(e) => setForm((prev) => ({ ...prev, fileType: e.target.value as MediaFileType }))}
                                 >
-                                    <option value="image">Image</option>
-                                    <option value="video">Video</option>
-                                    <option value="doc">Document</option>
+                                    <option value="image" className="bg-slate-900">Image</option>
+                                    <option value="video" className="bg-slate-900">Video</option>
+                                    <option value="doc" className="bg-slate-900">Document</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label htmlFor="media-aspect-ratio" className="block text-sm font-medium text-gray-700 mb-1">
+                                <label htmlFor="media-aspect-ratio" className="block text-sm font-medium text-gray-300 mb-1 tracking-wide">
                                     Aspect Ratio
                                 </label>
                                 <select
                                     id="media-aspect-ratio"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-3 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-white transition-colors"
                                     value={form.aspectRatio}
                                     onChange={(e) => setForm((prev) => ({ ...prev, aspectRatio: e.target.value as '' | MediaAspectRatio }))}
                                 >
                                     {aspectRatioOptions.map((option) => (
-                                        <option key={option || 'empty'} value={option}>
+                                        <option key={option || 'empty'} value={option} className="bg-slate-900">
                                             {option || 'Not set'}
                                         </option>
                                     ))}
@@ -656,17 +658,17 @@ export default function MediaAssetsPage() {
                         </div>
 
                         <div>
-                            <label htmlFor="media-tags" className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="media-tags" className="block text-sm font-medium text-gray-300 mb-1 tracking-wide">
                                 Tags
                             </label>
                             <input
                                 id="media-tags"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full px-3 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-white placeholder-gray-500 transition-colors"
                                 placeholder="banner, sale, social"
                                 value={form.tagsInput}
                                 onChange={(e) => setForm((prev) => ({ ...prev, tagsInput: e.target.value }))}
                             />
-                            <p className="mt-1 text-xs text-gray-500">Separate tags with commas.</p>
+                            <p className="mt-2 text-[11px] text-gray-500 uppercase tracking-widest font-medium">Separate tags with commas.</p>
                         </div>
                     </div>
                 </Modal>
@@ -677,16 +679,16 @@ export default function MediaAssetsPage() {
                     title={deleteItem ? 'Delete Media Asset' : `Delete ${bulkDeleteIds.length} Media Assets`}
                     onClose={closeDeleteModal}
                     footer={
-                        <div className="flex justify-end gap-3">
+                        <div className="flex justify-end gap-3 pt-4 border-t border-glass-border">
                             <button
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+                                className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors"
                                 onClick={closeDeleteModal}
                                 disabled={deleting}
                             >
                                 Cancel
                             </button>
                             <button
-                                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 disabled:opacity-60"
+                                className="px-4 py-2 text-sm font-medium text-white bg-red-600/80 rounded-lg hover:bg-red-500 transition-colors shadow-lg disabled:opacity-60"
                                 onClick={() => void cleanupAndDelete()}
                                 disabled={checkingUsage || deleting || (!deleteUsageSummary && bulkDeleteIds.length === 0)}
                             >
@@ -696,37 +698,56 @@ export default function MediaAssetsPage() {
                     }
                 >
                     {checkingUsage ? (
-                        <div className="py-4 text-gray-700">Checking related records...</div>
+                        <div className="py-8 flex flex-col items-center justify-center text-gray-400">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500 mb-4"></div>
+                            <p className="text-sm font-medium tracking-wide">Analyzing references...</p>
+                        </div>
                     ) : deleteItem && deleteUsageSummary ? (
-                        <div className="space-y-3 text-gray-700">
-                            <p>
-                                This will delete <strong>{getFileName(deleteItem.file)}</strong>.
+                        <div className="space-y-4 text-gray-300">
+                            <p className="leading-relaxed">
+                                Are you sure you want to delete <strong className="text-white text-glow">{getFileName(deleteItem.file)}</strong>?
                             </p>
-                            <p>
-                                The system found <strong>{countMediaUsages(deleteUsageSummary)}</strong> reference(s):{' '}
-                                {getUsageMessage(deleteUsageSummary) || 'none'}.
-                            </p>
-                            <p className="text-sm text-amber-600">
-                                Before deleting, all related references will be removed automatically.
-                            </p>
-                            <p className="text-sm text-red-600 font-medium">This action cannot be undone.</p>
+                            <div className="bg-white/5 border border-glass-border rounded-xl p-4 shadow-inner">
+                                <p className="text-sm font-medium text-gray-400 mb-2 uppercase tracking-widest">Usage Analysis:</p>
+                                <p className="text-sm text-gray-200">
+                                    Found <strong className="text-indigo-400">{countMediaUsages(deleteUsageSummary)}</strong> reference(s):{' '}
+                                    <span className="italic">{getUsageMessage(deleteUsageSummary) || 'none'}</span>.
+                                </p>
+                            </div>
+                            <div className="bg-amber-500/10 border border-amber-500/20 p-3 rounded-lg flex items-start gap-3">
+                                <div className="p-1 bg-amber-500/20 rounded text-amber-500 mt-0.5">
+                                    <Edit2 size={14} />
+                                </div>
+                                <p className="text-xs text-amber-400 leading-relaxed font-medium">
+                                    All related references will be automatically updated or removed before deletion to maintain data integrity.
+                                </p>
+                            </div>
+                            <p className="text-sm text-red-500/90 font-bold uppercase tracking-widest text-center pt-2">This action cannot be undone.</p>
                         </div>
                     ) : bulkDeleteIds.length > 0 ? (
-                        <div className="space-y-3 text-gray-700">
-                            <p>
-                                You are deleting <strong>{bulkDeleteIds.length}</strong> assets.
+                        <div className="space-y-4 text-gray-300">
+                            <p className="leading-relaxed">
+                                You are about to delete <strong className="text-white text-glow">{bulkDeleteIds.length}</strong> assets.
                             </p>
-                            <p>
-                                Total related references to cleanup: <strong>{totalBulkReferences}</strong>.
-                            </p>
-                            {bulkDeleteProgressText && <p className="text-sm text-blue-600">{bulkDeleteProgressText}</p>}
-                            <p className="text-sm text-amber-600">
-                                Every selected asset will be cleaned from Brand, Customer, Master Content, and Platform Variant references before deletion.
-                            </p>
-                            <p className="text-sm text-red-600 font-medium">This action cannot be undone.</p>
+                            <div className="bg-white/5 border border-glass-border rounded-xl p-4 shadow-inner">
+                                <p className="text-sm font-medium text-gray-400 mb-2 uppercase tracking-widest">Total Impact:</p>
+                                <p className="text-sm text-gray-200">
+                                    Total related references to cleanup: <strong className="text-indigo-400">{totalBulkReferences}</strong>.
+                                </p>
+                                {bulkDeleteProgressText && <p className="text-xs text-blue-400 mt-2 font-mono">{bulkDeleteProgressText}</p>}
+                            </div>
+                            <div className="bg-amber-500/10 border border-amber-500/20 p-3 rounded-lg flex items-start gap-3">
+                                <div className="p-1 bg-amber-500/20 rounded text-amber-500 mt-0.5">
+                                    <Trash2 size={14} />
+                                </div>
+                                <p className="text-xs text-amber-400 leading-relaxed font-medium">
+                                    Every selected asset will be cleaned from Brand, Customer, Master Content, and Platform Variant references before deletion.
+                                </p>
+                            </div>
+                            <p className="text-sm text-red-500/90 font-bold uppercase tracking-widest text-center pt-2">This action cannot be undone.</p>
                         </div>
                     ) : (
-                        <div className="py-4 text-sm text-red-600">Unable to inspect references. Please close and try again.</div>
+                        <div className="py-8 text-center text-sm text-red-400 bg-red-500/5 rounded-xl border border-red-500/20">Unable to inspect references. Please close and try again.</div>
                     )}
                 </Modal>
             )}

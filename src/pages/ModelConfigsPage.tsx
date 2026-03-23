@@ -164,68 +164,68 @@ export default function ModelConfigsPage() {
     };
 
     return (
-        <>
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-                <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="space-y-6">
+            <div className="glass-panel rounded-xl overflow-hidden">
+                <div className="p-6 border-b border-glass-border flex flex-col sm:flex-row justify-between items-center gap-4">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900">AI Models</h2>
-                        <p className="text-sm text-gray-500 mt-1">Configure LLM models for your agents</p>
+                        <h2 className="text-xl font-bold text-white text-glow tracking-wide">AI Models</h2>
+                        <p className="text-sm text-gray-400 mt-1">Configure LLM models for your agents</p>
                     </div>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" onClick={openCreate}>
+                    <button className="flex items-center gap-2 px-4 py-2 bg-blue-600/80 text-white rounded-lg hover:bg-blue-500 transition-colors shadow-lg" onClick={openCreate}>
                         <Plus size={18} /> <span className="hidden sm:inline">Add Model</span>
                     </button>
                 </div>
 
                 {loading ? (
                     <div className="flex justify-center p-12">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                     </div>
                 ) : items.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center p-12 text-center text-gray-500">
-                        <Cpu size={48} className="mb-4 text-gray-300" />
-                        <h3 className="text-lg font-medium text-gray-900">No models configured</h3>
+                    <div className="flex flex-col items-center justify-center p-16 text-center text-gray-400">
+                        <Cpu size={48} className="mb-4 text-gray-500" />
+                        <h3 className="text-lg font-medium text-gray-200">No models configured</h3>
                         <p>Add your first AI model to get started. Your agents will use it for content generation.</p>
                     </div>
                 ) : (
-                    <div className="divide-y divide-gray-200">
+                    <div className="divide-y divide-glass-border">
                         {items.map(item => (
-                            <div key={item.id} className="p-6 hover:bg-gray-50 flex items-center justify-between gap-4">
+                            <div key={item.id} className="p-6 hover:bg-white/5 flex items-center justify-between gap-4 transition-colors">
                                 <div className="flex items-center gap-4 flex-1 min-w-0">
-                                    <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${item.provider === 'gemini' ? 'bg-blue-100' : 'bg-green-100'}`}>
-                                        <Cpu size={20} className={item.provider === 'gemini' ? 'text-blue-600' : 'text-green-600'} />
+                                    <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${item.provider === 'gemini' ? 'bg-blue-500/10' : 'bg-green-500/10'}`}>
+                                        <Cpu size={20} className={item.provider === 'gemini' ? 'text-blue-400' : 'text-green-400'} />
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm font-medium text-gray-900 truncate">{item.model_name}</span>
+                                            <span className="text-sm font-medium text-white truncate">{item.model_name}</span>
                                             {item.is_default && (
-                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-50 text-yellow-700 border border-yellow-200">
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
                                                     <Star size={10} /> Default
                                                 </span>
                                             )}
                                         </div>
                                         <div className="flex items-center gap-2 mt-1">
-                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getProviderBadgeClass(item.provider)}`}>
+                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${getProviderBadgeClass(item.provider)}`}>
                                                 {getProviderLabel(item.provider)}
                                             </span>
                                             {item.provider === 'ollama' && item.base_url && (
-                                                <span className="text-xs text-gray-400 truncate">{item.base_url}</span>
+                                                <span className="text-xs text-gray-500 truncate">{item.base_url}</span>
                                             )}
                                             {item.provider === 'gemini' && item.api_key && (
-                                                <span className="text-xs text-gray-400">Key: ••••{item.api_key.slice(-4)}</span>
+                                                <span className="text-xs text-gray-500">Key: ••••{item.api_key.slice(-4)}</span>
                                             )}
                                         </div>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2 flex-shrink-0">
                                     {!item.is_default && (
-                                        <button title="Set as default" className="text-gray-400 hover:text-yellow-600 p-1" onClick={() => handleSetDefault(item)}>
+                                        <button title="Set as default" className="text-gray-500 hover:text-yellow-400 p-1.5 rounded-lg hover:bg-white/5 transition-colors" onClick={() => handleSetDefault(item)}>
                                             <Star size={16} />
                                         </button>
                                     )}
-                                    <button title="Edit" className="text-gray-400 hover:text-blue-600 p-1" onClick={() => openEdit(item)}>
+                                    <button title="Edit" className="text-gray-500 hover:text-blue-400 p-1.5 rounded-lg hover:bg-white/5 transition-colors" onClick={() => openEdit(item)}>
                                         <Edit2 size={16} />
                                     </button>
-                                    <button title="Delete" className="text-gray-400 hover:text-red-600 p-1" onClick={() => setDeleteId(item.id)}>
+                                    <button title="Delete" className="text-gray-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-white/5 transition-colors" onClick={() => setDeleteId(item.id)}>
                                         <Trash2 size={16} />
                                     </button>
                                 </div>
@@ -240,30 +240,30 @@ export default function ModelConfigsPage() {
                     title={modal === 'edit' ? 'Edit Model Config' : 'Add Model Config'}
                     onClose={() => setModal(null)}
                     footer={
-                        <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
-                            <button className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50" onClick={() => setModal(null)}>Cancel</button>
-                            <button className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700" onClick={handleSave}>Save</button>
+                        <div className="flex justify-end gap-3 pt-4 border-t border-glass-border">
+                            <button className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors" onClick={() => setModal(null)}>Cancel</button>
+                            <button className="px-4 py-2 text-sm font-medium text-white bg-blue-600/80 rounded-lg hover:bg-blue-500 transition-colors shadow-lg" onClick={handleSave}>Save</button>
                         </div>
                     }
                 >
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Provider *</label>
+                            <label className="block text-sm font-medium text-gray-300 mb-1 tracking-wide">Provider *</label>
                             <select
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full px-3 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-white transition-colors"
                                 value={form.provider}
                                 onChange={e => handleProviderChange(e.target.value as LlmProvider)}
                             >
                                 {PROVIDERS.map(p => (
-                                    <option key={p.value} value={p.value}>{p.label}</option>
+                                    <option key={p.value} value={p.value} className="bg-slate-900">{p.label}</option>
                                 ))}
                             </select>
                         </div>
-
+                        
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Model Name *</label>
+                            <label className="block text-sm font-medium text-gray-300 mb-1 tracking-wide">Model Name *</label>
                             <input
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full px-3 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-white placeholder-gray-500 transition-colors"
                                 value={form.model_name}
                                 onChange={e => setForm({ ...form, model_name: e.target.value })}
                                 placeholder={form.provider === 'gemini' ? 'e.g., gemini-2.0-flash' : 'e.g., qwen3:4b'}
@@ -272,28 +272,28 @@ export default function ModelConfigsPage() {
 
                         {form.provider === 'gemini' && (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">API Key *</label>
+                                <label className="block text-sm font-medium text-gray-300 mb-1 tracking-wide">API Key *</label>
                                 <input
                                     type="password"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-3 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-white placeholder-gray-500 transition-colors"
                                     value={form.api_key}
                                     onChange={e => setForm({ ...form, api_key: e.target.value })}
                                     placeholder="AIza..."
                                 />
-                                <p className="mt-1 text-xs text-gray-400">Your API key is stored securely and never displayed in full.</p>
+                                <p className="mt-1 text-xs text-gray-500">Your API key is stored securely and never displayed in full.</p>
                             </div>
                         )}
 
                         {form.provider === 'ollama' && (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Server URL *</label>
+                                <label className="block text-sm font-medium text-gray-300 mb-1 tracking-wide">Server URL *</label>
                                 <input
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-3 py-2 border border-glass-border rounded-lg bg-black/20 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-white placeholder-gray-500 transition-colors"
                                     value={form.base_url}
                                     onChange={e => setForm({ ...form, base_url: e.target.value })}
                                     placeholder="http://192.168.1.6:11434"
                                 />
-                                <p className="mt-1 text-xs text-gray-400">URL of your Ollama server.</p>
+                                <p className="mt-1 text-xs text-gray-500">URL of your Ollama server.</p>
                             </div>
                         )}
 
@@ -301,17 +301,17 @@ export default function ModelConfigsPage() {
                             <input
                                 type="checkbox"
                                 id="is_default"
-                                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="h-4 w-4 rounded border-glass-border bg-black/20 text-blue-600 focus:ring-blue-500"
                                 checked={form.is_default}
                                 onChange={e => setForm({ ...form, is_default: e.target.checked })}
                             />
-                            <label htmlFor="is_default" className="text-sm text-gray-700">Set as default model for agents</label>
+                            <label htmlFor="is_default" className="text-sm text-gray-300">Set as default model for agents</label>
                         </div>
                     </div>
                 </Modal>
             )}
 
             {deleteId && <ConfirmDialog message="Delete this model config?" onConfirm={handleDelete} onCancel={() => setDeleteId(null)} />}
-        </>
+        </div>
     );
 }

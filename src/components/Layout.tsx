@@ -14,7 +14,8 @@ import {
     ChevronDown,
     Package,
     Image,
-    Film
+    Film,
+    Cpu
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -42,6 +43,7 @@ export default function Layout({ children }: LayoutProps) {
         { name: 'Media Assets', href: '/media-assets', icon: Image },
         { name: 'Video Generator', href: '/video-generator', icon: Film },
         { name: 'Products', href: '/products', icon: Package },
+        { name: 'AI Models', href: '/model-configs', icon: Cpu },
     ];
 
     const handleWorkspaceSelect = (id: string) => {

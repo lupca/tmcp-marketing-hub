@@ -16,7 +16,7 @@ const API_URL = import.meta.env.VITE_AGENTS_API_URL || '/api/agent';
  * @param {function} onEvent - Callback for SSE events
  * @param {AbortSignal} [signal] - Optional abort signal
  */
-export async function generateMarketingStrategy({ worksheetId, campaignType, productId, goal, language }, onEvent, signal) {
+export async function generateMarketingStrategy({ worksheetId, campaignType, productId, goal, language, workspaceId }, onEvent, signal) {
     const res = await fetch(`${API_URL}/generate-marketing-strategy`, {
         method: 'POST',
         headers: {
@@ -28,7 +28,8 @@ export async function generateMarketingStrategy({ worksheetId, campaignType, pro
             campaignType,
             productId,
             goal,
-            language
+            language,
+            workspaceId
         }),
         signal,
     });

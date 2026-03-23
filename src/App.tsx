@@ -19,6 +19,7 @@ import ProductsServicesPage from './pages/ProductsServicesPage';
 import ContentBriefsPage from './pages/ContentBriefsPage';
 import MediaAssetsPage from './pages/MediaAssetsPage';
 import VideoGeneratorPage from './pages/VideoGeneratorPage';
+import ModelConfigsPage from './pages/ModelConfigsPage';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -56,6 +57,7 @@ export default function App() {
                         <Route path="/media-assets" element={<ProtectedRoute><MediaAssetsPage /></ProtectedRoute>} />
                         <Route path="/products" element={<ProtectedRoute><ProductsServicesPage /></ProtectedRoute>} />
                         <Route path="/video-generator" element={<ProtectedRoute><VideoGeneratorPage /></ProtectedRoute>} />
+                        <Route path="/model-configs" element={<ProtectedRoute><ModelConfigsPage /></ProtectedRoute>} />
                         <Route path="/campaigns/:campaignId/briefs" element={<ProtectedRoute><ContentBriefsPage /></ProtectedRoute>} />
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>

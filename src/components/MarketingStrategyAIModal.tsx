@@ -15,12 +15,13 @@ const STATUS_MESSAGES: Record<string, string> = {
 interface MarketingStrategyAIModalProps {
     worksheets: Worksheet[];
     products: ProductService[];
+    workspaceId: string;
     initialCampaignType?: string;
     onComplete: (data: any) => void;
     onClose: () => void;
 }
 
-export default function MarketingStrategyAIModal({ worksheets, products, initialCampaignType = 'awareness', onComplete, onClose }: MarketingStrategyAIModalProps) {
+export default function MarketingStrategyAIModal({ worksheets, products, workspaceId, initialCampaignType = 'awareness', onComplete, onClose }: MarketingStrategyAIModalProps) {
     const [step, setStep] = useState<'config' | 'streaming' | 'done' | 'error'>('config');
 
     // Selection State
@@ -79,7 +80,8 @@ export default function MarketingStrategyAIModal({ worksheets, products, initial
                 campaignType,
                 productId,
                 goal,
-                language
+                language,
+                workspaceId,
             }, (event: any) => {
                 if (event.type === 'status') {
                     setStatus(STATUS_MESSAGES[event.status] || event.status);

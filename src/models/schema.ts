@@ -209,6 +209,17 @@ export interface User extends BaseModel {
     role: 'admin' | 'manager' | 'member' | 'viewer';
 }
 
+export type LlmProvider = 'gemini' | 'ollama';
+
+export interface LlmConfig extends BaseModel {
+    workspace_id: string;
+    provider: LlmProvider;
+    model_name: string;
+    api_key?: string;
+    base_url?: string;
+    is_default?: boolean;
+}
+
 export type VideoJobStatus = 'queued' | 'claimed' | 'rendering' | 'uploading' | 'done' | 'failed';
 
 export interface VideoJob extends BaseModel {
@@ -259,4 +270,5 @@ export interface TypedPocketBase extends PocketBase {
     collection(idOrName: 'products_services'): RecordService<ProductService>;
     collection(idOrName: 'content_briefs'): RecordService<ContentBrief>;
     collection(idOrName: 'video_jobs'): RecordService<VideoJob>;
+    collection(idOrName: 'llm_configs'): RecordService<LlmConfig>;
 }

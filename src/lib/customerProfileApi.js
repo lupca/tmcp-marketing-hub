@@ -12,7 +12,7 @@ const API_URL = import.meta.env.VITE_AGENTS_API_URL || '/api/agent';
  * @param {function} onEvent - Callback for each SSE event
  * @param {AbortSignal} [signal] - Optional abort signal
  */
-export async function generateCustomerProfile(brandIdentityId, language, onEvent, signal) {
+export async function generateCustomerProfile(brandIdentityId, language, onEvent, signal, workspaceId = '') {
     const headers = { 'Content-Type': 'application/json' };
     if (pb.authStore.token) {
         headers['Authorization'] = `Bearer ${pb.authStore.token}`;
@@ -21,7 +21,7 @@ export async function generateCustomerProfile(brandIdentityId, language, onEvent
     const res = await fetch(`${API_URL}/generate-customer-profile`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ brandIdentityId, language }),
+        body: JSON.stringify({ brandIdentityId, language, workspaceId }),
         signal,
     });
 

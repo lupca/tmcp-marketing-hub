@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Edit2, Plus, Search, Share2, Trash2 } from 'lucide-react';
+import { useEffect, useState, useRef, useCallback } from 'react';
+import { Edit2, Plus, Search, Share2, Trash2, QrCode } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Modal from '../components/Modal';
 import { useToast } from '../components/Toast';
@@ -36,6 +36,95 @@ export default function SocialAccountsPage() {
     const [deleteId, setDeleteId] = useState<string | null>(null);
     const [editId, setEditId] = useState<string | null>(null);
     const [form, setForm] = useState<SocialAccountForm>(defaultForm);
+
+    // TikTok QR Login state
+    const [qrModal, setQrModal] = useState(false);
+    const [qrImage, setQrImage] = useState<string | null>(null);
+    const [qrLoading, setQrLoading] = useState(false);
+    const [qrStatus, setQrStatus] = useState<string>('idle'); // idle | pending | success | timeout | error
+    const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+    const stopPolling = useCallback(() => {
+        if (pollRef.current) {
+            clearInterval(pollRef.current);
+            pollRef.current = null;
+        }
+    }, []);
+
+    // Cleanup polling on unmount
+    useEffect(() => {
+        return () => stopPolling();
+    }, [stopPolling]);
+
+    const PB_URL = import.meta.env.VITE_POCKETBASE_URL || '/pb';
+
+    const startTikTokQRLogin = async () => {
+        if (!currentWorkspace) {
+            toast.show('Please select a workspace first', 'error');
+            return;
+        }
+        setQrModal(true);
+        setQrLoading(true);
+        setQrImage(null);
+        setQrStatus('idle');
+        stopPolling();
+
+        try {
+            const res = await fetch(
+                `${PB_URL}/api/tiktok/login-qr?workspace_id=${currentWorkspace.id}`,
+                {
+                    headers: {
+                        'Authorization': pb.authStore.token,
+                    },
+                }
+            );
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.message || 'Failed to get QR code');
+            }
+            const data = await res.json();
+            setQrImage(data.qr_code);
+            setQrStatus('pending');
+            setQrLoading(false);
+
+            // Start polling for login status
+            pollRef.current = setInterval(async () => {
+                try {
+                    const statusRes = await fetch(
+                        `${PB_URL}/api/tiktok/login-status?workspace_id=${currentWorkspace.id}`,
+                        {
+                            headers: {
+                                'Authorization': pb.authStore.token,
+                            },
+                        }
+                    );
+                    if (statusRes.ok) {
+                        const statusData = await statusRes.json();
+                        if (statusData.status === 'success') {
+                            setQrStatus('success');
+                            toast.show('TikTok connected successfully!', 'success');
+                            stopPolling();
+                            await load();
+                        } else if (statusData.status === 'timeout') {
+                            setQrStatus('timeout');
+                            toast.show('QR code expired. Please try again.', 'error');
+                            stopPolling();
+                        } else if (statusData.status === 'error') {
+                            setQrStatus('error');
+                            toast.show('Đăng nhập TikTok thất bại khi lưu phiên làm việc. Vui lòng thử lại.', 'error');
+                            stopPolling();
+                        }
+                    }
+                } catch {
+                    // ignore polling errors
+                }
+            }, 3000);
+        } catch (e: any) {
+            setQrLoading(false);
+            setQrStatus('error');
+            toast.show(e.message || 'Failed to start TikTok login', 'error');
+        }
+    };
 
     const load = async () => {
         if (!currentWorkspace) {
@@ -152,6 +241,13 @@ export default function SocialAccountsPage() {
                                 onChange={e => setSearch(e.target.value)}
                             />
                         </div>
+                        <button
+                            className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-md hover:bg-gray-900"
+                            onClick={startTikTokQRLogin}
+                            title="Connect TikTok via QR Code"
+                        >
+                            <QrCode size={18} /> <span className="hidden sm:inline">Connect TikTok</span>
+                        </button>
                         <button
                             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                             onClick={openCreate}
@@ -315,6 +411,75 @@ export default function SocialAccountsPage() {
                     onConfirm={handleDelete}
                     onCancel={() => setDeleteId(null)}
                 />
+            )}
+
+            {qrModal && (
+                <Modal
+                    title="Connect TikTok Account"
+                    onClose={() => { setQrModal(false); stopPolling(); }}
+                >
+                    <div className="flex flex-col items-center gap-6 py-4">
+                        {qrLoading && (
+                            <div className="flex flex-col items-center gap-3">
+                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+                                <p className="text-gray-300">Đang tải mã QR từ TikTok...</p>
+                            </div>
+                        )}
+
+                        {qrImage && qrStatus === 'pending' && (
+                            <>
+                                <p className="text-gray-300 text-center">Mở ứng dụng TikTok trên điện thoại và quét mã QR bên dưới để đăng nhập:</p>
+                                <div className="bg-white p-4 rounded-xl shadow-lg">
+                                    <img src={qrImage} alt="TikTok QR Code" className="w-64 h-64 object-contain" />
+                                </div>
+                                <div className="flex items-center gap-2 text-yellow-400">
+                                    <div className="animate-pulse w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                    <p className="text-sm">Đang chờ xác nhận từ điện thoại...</p>
+                                </div>
+                            </>
+                        )}
+
+                        {qrStatus === 'success' && (
+                            <div className="flex flex-col items-center gap-3 text-green-400">
+                                <div className="text-5xl">✅</div>
+                                <p className="text-lg font-semibold">Kết nối TikTok thành công!</p>
+                                <p className="text-gray-400 text-sm">Bây giờ bạn có thể đăng video lên TikTok từ trang quản lý.</p>
+                                <button
+                                    className="mt-2 px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
+                                    onClick={() => { setQrModal(false); stopPolling(); }}
+                                >
+                                    Đóng
+                                </button>
+                            </div>
+                        )}
+
+                        {qrStatus === 'timeout' && (
+                            <div className="flex flex-col items-center gap-3 text-red-400">
+                                <div className="text-5xl">⏰</div>
+                                <p className="text-lg font-semibold">Mã QR đã hết hạn</p>
+                                <button
+                                    className="mt-2 px-6 py-2 bg-gray-700 text-white rounded-md hover:bg-gray-600"
+                                    onClick={startTikTokQRLogin}
+                                >
+                                    Thử lại
+                                </button>
+                            </div>
+                        )}
+
+                        {qrStatus === 'error' && (
+                            <div className="flex flex-col items-center gap-3 text-red-400">
+                                <div className="text-5xl">❌</div>
+                                <p className="text-lg font-semibold">Không thể tải mã QR</p>
+                                <button
+                                    className="mt-2 px-6 py-2 bg-gray-700 text-white rounded-md hover:bg-gray-600"
+                                    onClick={startTikTokQRLogin}
+                                >
+                                    Thử lại
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </Modal>
             )}
         </>
     );

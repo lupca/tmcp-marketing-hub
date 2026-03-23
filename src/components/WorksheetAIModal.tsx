@@ -7,11 +7,12 @@ import { Sparkles, Loader, AlertCircle, Bot, AlertTriangle } from 'lucide-react'
 interface WorksheetAIModalProps {
     brandRefs: string[];
     customerRefs: string[];
+    workspaceId: string;
     onClose: () => void;
     onComplete: (data: any) => void;
 }
 
-export default function WorksheetAIModal({ brandRefs, customerRefs, onClose, onComplete }: WorksheetAIModalProps) {
+export default function WorksheetAIModal({ brandRefs, customerRefs, workspaceId, onClose, onComplete }: WorksheetAIModalProps) {
     const [form, setForm] = useState<any>({
         language: 'Vietnamese',
     });
@@ -51,7 +52,8 @@ export default function WorksheetAIModal({ brandRefs, customerRefs, onClose, onC
             const payload = {
                 brandIds: brandRefs,
                 customerIds: customerRefs,
-                language: form.language
+                language: form.language,
+                workspaceId,
             };
             await generateWorksheet(payload, (event: any) => {
                 switch (event.type) {

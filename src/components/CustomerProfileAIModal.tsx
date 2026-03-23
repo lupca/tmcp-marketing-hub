@@ -11,12 +11,13 @@ const STATUS_MESSAGES: Record<string, string> = {
 };
 
 interface CustomerProfileAIModalProps {
-    brandIdentities: BrandIdentity[]; // Note: schema says BrandIdentity, but old code used 'brandIdentities' prop name.
+    brandIdentities: BrandIdentity[];
+    workspaceId: string;
     onComplete: (data: any) => void;
     onClose: () => void;
 }
 
-export default function CustomerProfileAIModal({ brandIdentities, onComplete, onClose }: CustomerProfileAIModalProps) {
+export default function CustomerProfileAIModal({ brandIdentities, workspaceId, onComplete, onClose }: CustomerProfileAIModalProps) {
     const [step, setStep] = useState<'config' | 'streaming' | 'done' | 'error'>('config');
     const [selectedBrandId, setSelectedBrandId] = useState('');
     const [language, setLanguage] = useState('Vietnamese');
@@ -49,7 +50,7 @@ export default function CustomerProfileAIModal({ brandIdentities, onComplete, on
                     setError(event.error || 'Unknown error');
                     setStep('error');
                 }
-            }, controller.signal);
+            }, controller.signal, workspaceId);
         } catch (e: any) {
             if (e.name !== 'AbortError') {
                 setError(e.message);

@@ -13,11 +13,12 @@ const STATUS_MESSAGES: Record<string, string> = {
 
 interface BrandIdentityAIModalProps {
     worksheets: Worksheet[];
+    workspaceId: string;
     onClose: () => void;
     onComplete: (data: any) => void;
 }
 
-export default function BrandIdentityAIModal({ worksheets, onClose, onComplete }: BrandIdentityAIModalProps) {
+export default function BrandIdentityAIModal({ worksheets, workspaceId, onClose, onComplete }: BrandIdentityAIModalProps) {
     const [worksheetId, setWorksheetId] = useState('');
     const [language, setLanguage] = useState('Vietnamese');
     const [streaming, setStreaming] = useState(false);
@@ -43,7 +44,7 @@ export default function BrandIdentityAIModal({ worksheets, onClose, onComplete }
 
         try {
             await generateBrandIdentity(
-                { worksheetId, language },
+                { worksheetId, language, workspaceId },
                 (event: any) => {
                     switch (event.type) {
                         case 'status':

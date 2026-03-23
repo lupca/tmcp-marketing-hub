@@ -1,0 +1,3 @@
+## 2024-05-18 - Nested array filtering on rendering loop
+**Learning:** Found multiple instances where an array was being filtered multiple times within a component rendering loop (e.g., extracting multiple stages from an array). Using an unmemoized O(N*M) pattern is common. Replacing the approach with a single O(N) pass utilizing `Array.reduce` grouped into an object, combined with `useMemo`, results in noticeable performance improvements.
+**Action:** Always scan for repeated `.filter` calls on the same array during rendering, particularly within `.map` blocks or manual grouping logic. Consolidate into a single-pass `reduce` mapped dictionary, cached with `useMemo`.

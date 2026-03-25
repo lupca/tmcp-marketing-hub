@@ -1,0 +1,3 @@
+## 2025-01-01 - [React Context Provider optimization]
+**Learning:** In a codebase heavily relying on React Context (e.g., `WorkspaceContext`, `AuthContext`, `ToastContext`), it's essential to wrap the `value` object with `useMemo` and functions with `useCallback` to prevent unnecessary re-renders in all consumer components every time the Context's internal state updates. Failing to do so creates widespread, compounding performance issues across the frontend.
+**Action:** Always verify if Context Providers export a stable reference for their `value` object by using `useMemo` with correctly managed dependency arrays.

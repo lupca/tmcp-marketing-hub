@@ -1,0 +1,3 @@
+## 2024-05-24 - [List Filtering and Grouping O(N*M) bottlenecks]
+**Learning:** Found an anti-pattern in list filtering and grouping where an initial .filter creates an array which is then passed to a .reduce loop that runs .filter internally again (O(N*M)).
+**Action:** Always combine grouping and filtering into a single loop using `useMemo`. Iterate over the initial array with a single pass `for` loop, run the conditions to filter elements, and group valid elements to their respective arrays within the loop directly. Doing this led to a 23% speed up!

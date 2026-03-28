@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Edit2, Plus, Search, Share2, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Modal from '../components/Modal';
@@ -60,16 +60,16 @@ export default function SocialAccountsPage() {
         load();
     }, [currentWorkspace?.id]);
 
-    const filtered = items.filter((item) => {
+    const filtered = useMemo(() => {
         const query = search.toLowerCase().trim();
-        if (!query) return true;
+        if (!query) return items;
 
-        return (
+        return items.filter((item) =>
             item.account_name?.toLowerCase().includes(query) ||
             item.platform?.toLowerCase().includes(query) ||
             item.account_id?.toLowerCase().includes(query)
         );
-    });
+    }, [items, search]);
 
     const openCreate = () => {
         setForm(defaultForm);

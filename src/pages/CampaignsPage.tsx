@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -71,7 +71,14 @@ export default function CampaignsPage() {
 
     useEffect(() => { load(); }, [currentWorkspace?.id]);
 
-    const filtered = items.filter(i => i.name?.toLowerCase().includes(search.toLowerCase()));
+    // ⚡ Bolt: Performance Improvement
+    // What: Memoized the filtered list calculation and hoisted the search string conversion.
+    // Why: Prevents O(N) string `.toLowerCase()` operations on every render when items/search haven't changed.
+    // Impact: Reduces re-renders and CPU cycles during typing. O(N) -> O(1) per render for the search string.
+    const filtered = useMemo(() => {
+        const query = search.toLowerCase();
+        return items.filter(i => i.name?.toLowerCase().includes(query));
+    }, [items, search]);
 
     const openCreate = () => {
         setForm({

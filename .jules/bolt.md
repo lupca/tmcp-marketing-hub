@@ -1,0 +1,3 @@
+## 2025-04-03 - [Optimized React list filtering and grouping]
+ **Learning:** Discovered a performance anti-pattern where an array was sequentially filtered multiple times inside the render body to create search-filtered items and grouped structures (e.g., in `ContentBriefsPage.tsx`). This resulted in O(M*N) complexity executing on every render (such as every keystroke in a search bar).
+ **Action:** To apply next time: Combine related filtering, mapping, and grouping operations into a single-pass `useMemo` loop. Extract standard operations like `toLowerCase()` outside the loop, and use pre-initialized grouping structures (e.g. built via `.reduce()`) combined with basic iterative arrays `[]` that allow `push()` rather than sequential `.filter()` operations.

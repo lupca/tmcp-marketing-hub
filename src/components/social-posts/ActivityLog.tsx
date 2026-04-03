@@ -77,8 +77,10 @@ const ActivityLog: React.FC<ActivityLogProps> = ({ events, isLoading }) => {
     switch (event.type) {
       case 'status':
         return `${event.agent || 'System'}: ${event.step || event.status}`;
-      case 'chunk':
-        return `Generating: "${event.content?.substring(0, 50)}${event.content?.length > 50 ? '...' : ''}"`;
+      case 'chunk': {
+        const text = typeof event.content === 'string' ? event.content : String(event.content || '');
+        return `Generating: "${text.substring(0, 50)}${text.length > 50 ? '...' : ''}"`;
+      }
       case 'platform':
         return `Platform ${event.action === 'started' ? 'started' : 'completed'}: ${event.platform}${event.variantId ? ` (ID: ${event.variantId})` : ''}`;
       case 'tool_start':

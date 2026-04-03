@@ -54,7 +54,7 @@ export default function CampaignsPage() {
             const [res, wsRes, prodRes] = await Promise.all([
                 pb.collection('marketing_campaigns').getList<MarketingCampaign>(1, 200, {
                     filter,
-                    expand: 'worksheetId,product_id'
+                    expand: 'worksheet_id,product_id'
                 }),
                 pb.collection('worksheets').getFullList<Worksheet>({ filter }),
                 pb.collection('products_services').getFullList<ProductService>({ filter }),

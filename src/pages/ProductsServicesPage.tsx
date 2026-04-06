@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -55,10 +55,19 @@ export default function ProductsServicesPage() {
 
     useEffect(() => { load(); }, [currentWorkspace?.id]);
 
-    const filtered = items.filter(i =>
-        i.name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.usp?.toLowerCase().includes(search.toLowerCase())
-    );
+    // ⚡ Bolt Performance Optimization:
+    // 💡 What: Memoized the product search filter logic and hoisted `search.toLowerCase().trim()`.
+    // 🎯 Why: Prevents redundant O(N) array filtering on every component re-render. Hoisting `toLowerCase()` prevents N string allocations and operations inside the filter loop.
+    // 📊 Impact: Reduces CPU usage during general re-renders (e.g., when modals open/close or form state changes).
+    // 🔬 Measurement: Observe lower React render time in the Profiler when typing in unrelated inputs or interacting with Modals.
+    const filtered = useMemo(() => {
+        const query = search.toLowerCase().trim();
+        if (!query) return items;
+        return items.filter(i =>
+            i.name?.toLowerCase().includes(query) ||
+            i.usp?.toLowerCase().includes(query)
+        );
+    }, [items, search]);
 
     const openCreate = () => {
         setForm(emptyForm);

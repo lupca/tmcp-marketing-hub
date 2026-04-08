@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -72,16 +72,28 @@ export default function ContentBriefsPage() {
 
     useEffect(() => { load(); }, [load]);
 
-    const filtered = items.filter(i =>
-        i.angle_name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.funnel_stage?.toLowerCase().includes(search.toLowerCase()) ||
-        i.psychological_angle?.toLowerCase().includes(search.toLowerCase())
-    );
+    const groupedByStage = useMemo(() => {
+        const q = search.toLowerCase();
 
-    const groupedByStage = FUNNEL_STAGES.reduce((acc, stage) => {
-        acc[stage] = filtered.filter(i => i.funnel_stage === stage);
-        return acc;
-    }, {} as Record<string, ContentBrief[]>);
+        // Initialize grouping object with empty arrays
+        const groups = FUNNEL_STAGES.reduce((acc, stage) => {
+            acc[stage] = [];
+            return acc;
+        }, {} as Record<string, ContentBrief[]>);
+
+        // Single pass filtering and grouping
+        for (const i of items) {
+            const matches = !q ||
+                i.angle_name?.toLowerCase().includes(q) ||
+                i.funnel_stage?.toLowerCase().includes(q) ||
+                i.psychological_angle?.toLowerCase().includes(q);
+
+            if (matches && i.funnel_stage && groups[i.funnel_stage]) {
+                groups[i.funnel_stage].push(i);
+            }
+        }
+        return groups;
+    }, [items, search]);
 
     const toggleStage = (stage: string) => {
         setCollapsedStages(prev => ({ ...prev, [stage]: !prev[stage] }));
@@ -235,11 +247,13 @@ export default function ContentBriefsPage() {
                     <div className="flex justify-center p-12">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                     </div>
-                ) : filtered.length === 0 ? (
+                ) : items.length === 0 || Object.values(groupedByStage).every(arr => arr.length === 0) ? (
                     <div className="flex flex-col items-center justify-center p-12 text-center text-gray-500">
                         <FileText size={48} className="mb-4 text-gray-300" />
-                        <h3 className="text-lg font-medium text-gray-900">No content briefs yet</h3>
-                        <p>Use "Auto Gen" to generate briefs or create one manually.</p>
+                        <h3 className="text-lg font-medium text-gray-900">
+                            {items.length === 0 ? "No content briefs yet" : "No content briefs match your search"}
+                        </h3>
+                        {items.length === 0 && <p>Use "Auto Gen" to generate briefs or create one manually.</p>}
                     </div>
                 ) : (
                     <div className="divide-y divide-gray-200">

@@ -1,0 +1,3 @@
+## 2024-04-01 - [O(N*M) Rendering Anti-Pattern in List Filtering]
+**Learning:** Found a recurring pattern in the codebase where lists are filtered (O(N)) and then immediately grouped (O(N*M) where M is the number of groups) inside the render loop on every keystroke. In `ContentBriefsPage.tsx`, this caused multiple iterations over the same array.
+**Action:** Always combine filtering and grouping into a single-pass loop wrapped in a `useMemo` hook to achieve O(N) complexity and prevent unnecessary recalculations on re-renders. Extract `.toLowerCase()` transformations outside the loop to avoid redundant string allocations.

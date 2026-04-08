@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -72,11 +72,16 @@ export default function ContentBriefsPage() {
 
     useEffect(() => { load(); }, [load]);
 
-    const filtered = items.filter(i =>
-        i.angle_name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.funnel_stage?.toLowerCase().includes(search.toLowerCase()) ||
-        i.psychological_angle?.toLowerCase().includes(search.toLowerCase())
-    );
+    // ⚡ Bolt: Memoize filtered array to prevent O(N) recalculations on unrelated renders.
+    // Hoisting search.toLowerCase() avoids N redundant string operations per filter.
+    const filtered = useMemo(() => {
+        const lowerSearch = search.toLowerCase();
+        return items.filter(i =>
+            i.angle_name?.toLowerCase().includes(lowerSearch) ||
+            i.funnel_stage?.toLowerCase().includes(lowerSearch) ||
+            i.psychological_angle?.toLowerCase().includes(lowerSearch)
+        );
+    }, [items, search]);
 
     const groupedByStage = FUNNEL_STAGES.reduce((acc, stage) => {
         acc[stage] = filtered.filter(i => i.funnel_stage === stage);

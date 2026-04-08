@@ -1,0 +1,3 @@
+## 2024-05-19 - Unmemoized Array Methods Causing Render Bottlenecks
+**Learning:** Found multiple instances where `array.filter` and inline `.toLowerCase()` string allocations were occurring directly inside the component body, running on every render loop (e.g. typing in inputs).
+**Action:** When working with list views with client-side filtering, always wrap derived arrays in `useMemo` and hoist repeated operations (like search query normalizations) outside the inner filter loops.

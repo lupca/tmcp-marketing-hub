@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -55,10 +55,17 @@ export default function ProductsServicesPage() {
 
     useEffect(() => { load(); }, [currentWorkspace?.id]);
 
-    const filtered = items.filter(i =>
-        i.name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.usp?.toLowerCase().includes(search.toLowerCase())
-    );
+    // ⚡ Bolt: Performance Improvement
+    // Wrapped list filtering in useMemo to prevent O(N) recalculations on every render
+    // Also hoisted search.toLowerCase() outside the filter loop to avoid redundant string allocations
+    const filtered = useMemo(() => {
+        if (!search.trim()) return items;
+        const q = search.toLowerCase();
+        return items.filter(i =>
+            i.name?.toLowerCase().includes(q) ||
+            i.usp?.toLowerCase().includes(q)
+        );
+    }, [items, search]);
 
     const openCreate = () => {
         setForm(emptyForm);

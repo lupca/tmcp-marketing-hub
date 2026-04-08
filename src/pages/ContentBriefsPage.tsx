@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -72,16 +72,30 @@ export default function ContentBriefsPage() {
 
     useEffect(() => { load(); }, [load]);
 
-    const filtered = items.filter(i =>
-        i.angle_name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.funnel_stage?.toLowerCase().includes(search.toLowerCase()) ||
-        i.psychological_angle?.toLowerCase().includes(search.toLowerCase())
-    );
+    // ⚡ Bolt: Replaces O(N * M) nested filter with a single O(N) pass, hoisting toLowerCase() and memoizing results.
+    const { groupedByStage, totalFiltered } = useMemo(() => {
+        const query = search.toLowerCase();
+        const grouped = FUNNEL_STAGES.reduce((acc, stage) => {
+            acc[stage] = [];
+            return acc;
+        }, {} as Record<string, ContentBrief[]>);
 
-    const groupedByStage = FUNNEL_STAGES.reduce((acc, stage) => {
-        acc[stage] = filtered.filter(i => i.funnel_stage === stage);
-        return acc;
-    }, {} as Record<string, ContentBrief[]>);
+        let count = 0;
+        for (const item of items) {
+            if (
+                item.angle_name?.toLowerCase().includes(query) ||
+                item.funnel_stage?.toLowerCase().includes(query) ||
+                item.psychological_angle?.toLowerCase().includes(query)
+            ) {
+                if (item.funnel_stage && grouped[item.funnel_stage]) {
+                    grouped[item.funnel_stage].push(item);
+                }
+                count++;
+            }
+        }
+
+        return { groupedByStage: grouped, totalFiltered: count };
+    }, [items, search]);
 
     const toggleStage = (stage: string) => {
         setCollapsedStages(prev => ({ ...prev, [stage]: !prev[stage] }));
@@ -235,7 +249,7 @@ export default function ContentBriefsPage() {
                     <div className="flex justify-center p-12">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                     </div>
-                ) : filtered.length === 0 ? (
+                ) : totalFiltered === 0 ? (
                     <div className="flex flex-col items-center justify-center p-12 text-center text-gray-500">
                         <FileText size={48} className="mb-4 text-gray-300" />
                         <h3 className="text-lg font-medium text-gray-900">No content briefs yet</h3>

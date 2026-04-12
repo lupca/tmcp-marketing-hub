@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -8,6 +8,7 @@ import { Plus, ChevronLeft, ChevronRight, CalendarDays, Edit2, Trash2 } from 'lu
 import { InspirationEvent } from '../models/schema';
 
 const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const EMPTY_EVENTS: InspirationEvent[] = [];
 
 export default function CalendarPage() {
     const { currentWorkspace } = useWorkspace();
@@ -67,7 +68,20 @@ export default function CalendarPage() {
     const remaining = 42 - cells.length;
     for (let i = 1; i <= remaining; i++) cells.push({ day: i, other: true, date: null });
 
-    const getEventsForDate = (dateStr: string) => events.filter(e => e.event_date?.startsWith(dateStr));
+    // ⚡ Bolt: Group events by date using O(N) single-pass reduce to prevent O(N) array filtering
+    // inside the O(42) calendar cell render loop. This gives O(1) hash map lookup for each cell.
+    const eventsByDate = useMemo(() => {
+        return events.reduce((acc, ev) => {
+            if (ev.event_date) {
+                const dateKey = ev.event_date.substring(0, 10); // Extract just the date part (YYYY-MM-DD)
+                if (!acc[dateKey]) acc[dateKey] = [];
+                acc[dateKey].push(ev);
+            }
+            return acc;
+        }, {} as Record<string, InspirationEvent[]>);
+    }, [events]);
+
+    const getEventsForDate = (dateStr: string) => eventsByDate[dateStr] || EMPTY_EVENTS;
 
     const prevMonth = () => setCurrentMonth(new Date(year, month - 1));
     const nextMonth = () => setCurrentMonth(new Date(year, month + 1));

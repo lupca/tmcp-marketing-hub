@@ -1,0 +1,1 @@
+## 2026-04-14 - Calendar Render Optimization\n**Learning:** The `CalendarPage` component originally executed an `O(N)` array `.filter()` inline during the render loop for each of its 42 daily calendar cells, creating an `O(N * M)` bottleneck.\n**Action:** Replaced inline `.filter()` loops inside render arrays with an `O(1)` hash map lookup pre-computed via `useMemo()`.

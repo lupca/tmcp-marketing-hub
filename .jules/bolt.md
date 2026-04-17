@@ -1,0 +1,3 @@
+## 2024-05-18 - Calendar O(N) filtering in render loop
+**Learning:** Rendering grids of data using nested array iterations (e.g. `cells.map` combined with `events.filter()`) forces an O(N * numCells) recalculation every render, which is a massive React performance anti-pattern. This is highly problematic for features like the Calendar Page that render complex views with dynamically sized data.
+**Action:** When rendering calendar grids or repeating categorized cells, always extract the grouping logic to a higher-level `useMemo` hash map to enable O(1) dictionary lookups inside the map function.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -67,7 +67,21 @@ export default function CalendarPage() {
     const remaining = 42 - cells.length;
     for (let i = 1; i <= remaining; i++) cells.push({ day: i, other: true, date: null });
 
-    const getEventsForDate = (dateStr: string) => events.filter(e => e.event_date?.startsWith(dateStr));
+    // ⚡ Bolt: Performance Optimization
+    // Replaced O(N) inline array filtering with a single O(N) hash map generation via useMemo.
+    // This allows O(1) lookups per calendar cell during rendering, preventing N * 42 operations
+    // on every render cycle and significantly reducing unnecessary computations.
+    const eventsByDate = useMemo(() => {
+        const map: Record<string, typeof events> = {};
+        events.forEach(e => {
+            if (e.event_date) {
+                const dateStr = e.event_date.substring(0, 10);
+                if (!map[dateStr]) map[dateStr] = [];
+                map[dateStr].push(e);
+            }
+        });
+        return map;
+    }, [events]);
 
     const prevMonth = () => setCurrentMonth(new Date(year, month - 1));
     const nextMonth = () => setCurrentMonth(new Date(year, month + 1));
@@ -164,7 +178,7 @@ export default function CalendarPage() {
                                     {cell.day}
                                 </div>
                                 <div className="space-y-1.5 flex flex-col items-start w-full">
-                                    {cell.date && getEventsForDate(cell.date).map(ev => (
+                                    {cell.date && (eventsByDate[cell.date] || []).map(ev => (
                                         <div
                                             key={ev.id}
                                             className="px-2 py-1 text-xs bg-purple-500/20 text-purple-300 rounded-md border border-purple-500/30 truncate cursor-pointer hover:bg-purple-500/30 shadow-sm transition-all w-full text-left"

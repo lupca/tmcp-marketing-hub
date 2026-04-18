@@ -76,7 +76,7 @@ describe('MediaAssetsPage', () => {
         const file = new File(['binary'], 'new-banner.png', { type: 'image/png' });
         fireEvent.change(screen.getByLabelText('File *'), { target: { files: [file] } });
         fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'new, launch' } });
-        fireEvent.click(screen.getByText('Save'));
+        fireEvent.click(screen.getByText('Save Asset'));
 
         await waitFor(() => {
             expect(mediaCollection.create).toHaveBeenCalledTimes(1);
@@ -103,7 +103,7 @@ describe('MediaAssetsPage', () => {
         fireEvent.click(screen.getByTitle('Edit'));
         fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'updated' } });
         fireEvent.change(screen.getByLabelText('Aspect Ratio'), { target: { value: '1:1' } });
-        fireEvent.click(screen.getByText('Save'));
+        fireEvent.click(screen.getByText('Save Asset'));
 
         await waitFor(() => {
             expect(mediaCollection.update).toHaveBeenCalledWith(
@@ -246,7 +246,7 @@ describe('MediaAssetsPage', () => {
         fireEvent.click(selectButtons[0]);
         fireEvent.click(selectButtons[1]);
 
-        fireEvent.click(screen.getByText(/Delete Selected \(2\)/));
+        fireEvent.click(screen.getByText(/Delete \(2\)/));
         await waitFor(() => {
             expect(screen.getByText('Delete 2 Media Assets', { selector: 'h2' })).toBeInTheDocument();
         });

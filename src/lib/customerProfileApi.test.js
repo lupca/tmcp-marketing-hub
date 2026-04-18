@@ -38,7 +38,7 @@ describe('customerProfileApi.js - Customer Profile AI Client', () => {
                 expect.stringContaining('/generate-customer-profile'),
                 expect.objectContaining({
                     method: 'POST',
-                    body: JSON.stringify({ brandIdentityId: 'bi_123', language: 'English' }),
+                    body: JSON.stringify({ brandIdentityId: 'bi_123', language: 'English', workspaceId: '' }),
                 })
             );
 

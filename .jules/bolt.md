@@ -1,0 +1,3 @@
+## 2024-05-15 - React Render Performance Optimization
+**Learning:** Found a common performance anti-pattern across multiple React list pages (`BrandIdentitiesPage`, `ProductsServicesPage`, `CustomerProfilesPage`, `CampaignsPage`, `WorksheetsPage`, `SocialAccountsPage`) where `items.filter` was called with a `.toLowerCase()` transformation inside the render cycle without memoization.
+**Action:** Extract string transformations (like `.toLowerCase()`) out of `filter` callbacks where possible, and wrap expensive derived state calculations in `useMemo` hooks with strict dependencies to avoid O(N) allocation and prevent unneeded re-evaluations during unrelated state updates.

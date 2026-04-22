@@ -1,0 +1,3 @@
+## 2024-05-23 - [O(1) Map Optimization in UI Grid rendering]
+**Learning:** In UI grid views (like CalendarPage) rendering grouped/filtered data per cell, calling `array.filter()` inside the render loop for each cell causes an O(N * cells) operation that drastically increases overhead for large data sets. This issue was identified as a critical front-end bottleneck impacting Calendar grid rendering speeds.
+**Action:** Replace `O(N)` filters inside render loops with an O(1) hash map lookup, computed once via `useMemo`. This allows cell iteration to remain O(cells) and total filtering cost becomes O(N) rather than O(N * cells).

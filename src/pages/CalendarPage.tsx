@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -67,7 +67,22 @@ export default function CalendarPage() {
     const remaining = 42 - cells.length;
     for (let i = 1; i <= remaining; i++) cells.push({ day: i, other: true, date: null });
 
-    const getEventsForDate = (dateStr: string) => events.filter(e => e.event_date?.startsWith(dateStr));
+    // ⚡ Bolt: Replace O(N) array filtering in the render loop with an O(N) hash map generated once via useMemo.
+    // This allows O(1) lookups for the 42 cells rendered, significantly reducing computation overhead.
+    const eventsByDate = useMemo(() => {
+        const map = new Map<string, InspirationEvent[]>();
+        for (const e of events) {
+            if (!e.event_date) continue;
+            // Extract YYYY-MM-DD format regardless of datetime separator
+            const dateKey = e.event_date.substring(0, 10);
+            const list = map.get(dateKey) || [];
+            list.push(e);
+            map.set(dateKey, list);
+        }
+        return map;
+    }, [events]);
+
+    const getEventsForDate = (dateStr: string) => eventsByDate.get(dateStr) || [];
 
     const prevMonth = () => setCurrentMonth(new Date(year, month - 1));
     const nextMonth = () => setCurrentMonth(new Date(year, month + 1));

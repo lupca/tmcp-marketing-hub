@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -72,16 +72,33 @@ export default function ContentBriefsPage() {
 
     useEffect(() => { load(); }, [load]);
 
-    const filtered = items.filter(i =>
-        i.angle_name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.funnel_stage?.toLowerCase().includes(search.toLowerCase()) ||
-        i.psychological_angle?.toLowerCase().includes(search.toLowerCase())
-    );
+    // ⚡ Bolt: Performance optimization
+    // Memoized the filtering and grouping logic to prevent O(N) recalculations on every render (e.g., when toggling stages).
+    // Combined the filtering pass and the grouping passes into a single iteration for better time complexity.
+    // Also hoisted search.toLowerCase() to avoid redundant string operations inside the loop.
+    const { filtered, groupedByStage } = useMemo(() => {
+        const searchLower = search.toLowerCase();
+        const filteredList: ContentBrief[] = [];
+        const grouped: Record<string, ContentBrief[]> = FUNNEL_STAGES.reduce((acc, stage) => {
+            acc[stage] = [];
+            return acc;
+        }, {} as Record<string, ContentBrief[]>);
 
-    const groupedByStage = FUNNEL_STAGES.reduce((acc, stage) => {
-        acc[stage] = filtered.filter(i => i.funnel_stage === stage);
-        return acc;
-    }, {} as Record<string, ContentBrief[]>);
+        for (const item of items) {
+            if (
+                item.angle_name?.toLowerCase().includes(searchLower) ||
+                item.funnel_stage?.toLowerCase().includes(searchLower) ||
+                item.psychological_angle?.toLowerCase().includes(searchLower)
+            ) {
+                filteredList.push(item);
+                if (item.funnel_stage && FUNNEL_STAGES.includes(item.funnel_stage as any)) {
+                    grouped[item.funnel_stage].push(item);
+                }
+            }
+        }
+
+        return { filtered: filteredList, groupedByStage: grouped };
+    }, [items, search]);
 
     const toggleStage = (stage: string) => {
         setCollapsedStages(prev => ({ ...prev, [stage]: !prev[stage] }));

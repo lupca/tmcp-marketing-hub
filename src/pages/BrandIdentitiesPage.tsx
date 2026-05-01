@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -61,7 +61,12 @@ export default function BrandIdentitiesPage() {
 
     useEffect(() => { load(); }, [currentWorkspace?.id]);
 
-    const filtered = items.filter(i => i.brand_name?.toLowerCase().includes(search.toLowerCase()));
+    // Memoize filtered list to avoid O(N) recalculations on every render
+    // Hoist toLowerCase() outside the loop to prevent redundant operations
+    const filtered = useMemo(() => {
+        const lowerSearch = search.toLowerCase();
+        return items.filter(i => i.brand_name?.toLowerCase().includes(lowerSearch));
+    }, [items, search]);
 
     const openCreate = () => {
         setForm({

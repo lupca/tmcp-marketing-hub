@@ -44,60 +44,67 @@ export const updateMediaAsset = async (assetId: string, payload: FormData | Reco
 };
 
 export const getMediaAssetUsageSummary = async (workspaceId: string, assetId: string): Promise<MediaUsageSummary> => {
-    void workspaceId;
-
+    // ⚡ Bolt Optimization: Replaced inefficient full collection retrievals and client-side filtering
+    // with targeted backend filtering using PocketBase's 'filter' parameter.
+    // This reduces network payload size, memory usage, and eliminates O(N) client-side array filtering.
+    // Also correctly uses `workspaceId` to ensure data isolation.
     const [brands, customers, masters, variants] = await Promise.all([
-        pb.collection('brand_identities').getFullList<{ id: string; workspace_id?: string; workspace?: string; logo?: string | null }>({}),
-        pb.collection('customer_personas').getFullList<{ id: string; workspace_id?: string; workspace?: string; avatar?: string | null }>({}),
+        pb.collection('brand_identities').getFullList<{ id: string; workspace_id?: string; workspace?: string; logo?: string | null }>({
+            filter: `workspace_id = "${workspaceId}" && logo = "${assetId}"`,
+        }),
+        pb.collection('customer_personas').getFullList<{ id: string; workspace_id?: string; workspace?: string; avatar?: string | null }>({
+            filter: `workspace_id = "${workspaceId}" && avatar = "${assetId}"`,
+        }),
         pb.collection('master_contents').getFullList<{
             id: string;
             workspace_id?: string;
             workspace?: string;
             primaryMediaIds?: string[] | null;
-        }>({}),
+        }>({
+            filter: `workspace_id = "${workspaceId}" && primaryMediaIds ~ "${assetId}"`,
+        }),
         pb.collection('platform_variants').getFullList<{
             id: string;
             workspace_id?: string;
             workspace?: string;
             platformMediaIds?: string[] | null;
-        }>({}),
+        }>({
+            filter: `workspace_id = "${workspaceId}" && platformMediaIds ~ "${assetId}"`,
+        }),
     ]);
 
-    const brandItems = brands.filter((record) => record.logo === assetId);
-    const customerItems = customers.filter((record) => record.avatar === assetId);
-    const masterItems = masters.filter(
-        (record) => Array.isArray(record.primaryMediaIds) && record.primaryMediaIds.includes(assetId),
-    );
-    const variantItems = variants.filter(
-        (record) => Array.isArray(record.platformMediaIds) && record.platformMediaIds.includes(assetId),
-    );
-
     return {
-        brands: brandItems,
-        customers: customerItems,
-        masterContents: masterItems,
-        platformVariants: variantItems,
+        brands,
+        customers,
+        masterContents: masters,
+        platformVariants: variants,
     };
 };
 
 export const cleanupMediaAssetReferences = async (assetId: string, summary: MediaUsageSummary): Promise<void> => {
+    // ⚡ Bolt Optimization: Batch database updates using Promise.all
+    // Replaced sequential `await` calls with parallel execution to eliminate N+1 latency bottleneck
+    const updatePromises: Promise<any>[] = [];
+
     for (const record of summary.brands) {
-        await pb.collection('brand_identities').update(record.id, { logo: null });
+        updatePromises.push(pb.collection('brand_identities').update(record.id, { logo: null }));
     }
 
     for (const record of summary.customers) {
-        await pb.collection('customer_personas').update(record.id, { avatar: null });
+        updatePromises.push(pb.collection('customer_personas').update(record.id, { avatar: null }));
     }
 
     for (const record of summary.masterContents) {
         const nextIds = removeMediaReferenceFromArray(record.primaryMediaIds, assetId);
-        await pb.collection('master_contents').update(record.id, { primaryMediaIds: nextIds });
+        updatePromises.push(pb.collection('master_contents').update(record.id, { primaryMediaIds: nextIds }));
     }
 
     for (const record of summary.platformVariants) {
         const nextIds = removeMediaReferenceFromArray(record.platformMediaIds, assetId);
-        await pb.collection('platform_variants').update(record.id, { platformMediaIds: nextIds });
+        updatePromises.push(pb.collection('platform_variants').update(record.id, { platformMediaIds: nextIds }));
     }
+
+    await Promise.all(updatePromises);
 };
 
 export const deleteMediaAssetWithCleanup = async (

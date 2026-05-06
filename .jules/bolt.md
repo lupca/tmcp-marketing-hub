@@ -1,0 +1,3 @@
+## 2024-05-24 - Content Briefs Rendering Optimization
+**Learning:** React component render loops doing complex array transformations (nested `filter` and `.includes()`) without `useMemo` create noticeable rendering bottlenecks, particularly on large lists. An O(N*M) grouping pass where M is a constant set of keys (`FUNNEL_STAGES`) unnecessarily multiplies array traversals.
+**Action:** When filtering arrays and grouping their results within a component, use `useMemo` to memoize both outputs together. Avoid `.filter` inside a `.reduce` over keys; instead, initialize the grouped structure and populate it in a single O(N) loop iterating over the pre-filtered items.

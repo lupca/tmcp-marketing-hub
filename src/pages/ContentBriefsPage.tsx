@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -72,16 +72,29 @@ export default function ContentBriefsPage() {
 
     useEffect(() => { load(); }, [load]);
 
-    const filtered = items.filter(i =>
-        i.angle_name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.funnel_stage?.toLowerCase().includes(search.toLowerCase()) ||
-        i.psychological_angle?.toLowerCase().includes(search.toLowerCase())
-    );
+    const { filtered, groupedByStage } = useMemo(() => {
+        const query = search.toLowerCase();
 
-    const groupedByStage = FUNNEL_STAGES.reduce((acc, stage) => {
-        acc[stage] = filtered.filter(i => i.funnel_stage === stage);
-        return acc;
-    }, {} as Record<string, ContentBrief[]>);
+        const filteredItems = items.filter(i =>
+            i.angle_name?.toLowerCase().includes(query) ||
+            i.funnel_stage?.toLowerCase().includes(query) ||
+            i.psychological_angle?.toLowerCase().includes(query)
+        );
+
+        // Single pass grouping (O(N)) instead of N*M filter calls
+        const grouped = FUNNEL_STAGES.reduce((acc, stage) => {
+            acc[stage] = [];
+            return acc;
+        }, {} as Record<string, ContentBrief[]>);
+
+        for (const item of filteredItems) {
+            if (item.funnel_stage && grouped[item.funnel_stage]) {
+                grouped[item.funnel_stage].push(item);
+            }
+        }
+
+        return { filtered: filteredItems, groupedByStage: grouped };
+    }, [items, search]);
 
     const toggleStage = (stage: string) => {
         setCollapsedStages(prev => ({ ...prev, [stage]: !prev[stage] }));

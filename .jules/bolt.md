@@ -1,0 +1,3 @@
+## 2025-01-19 - Missing List Filtering Memoization
+**Learning:** React re-renders many pages on any state update, and the frontend previously applied `filter(item => ...toLowerCase())` inline inside the render loop for various resource lists (e.g., Campaigns, Brands, Briefs). This is an `O(N * M)` operation executed on every render cycle which can lag interactions significantly when searching through many elements or just performing unrelated actions.
+**Action:** Always wrap derived datasets like searched/filtered and grouped lists in `useMemo` with their specific dependencies to skip expensive recalculations on unaffected UI updates.

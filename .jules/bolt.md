@@ -1,0 +1,3 @@
+## 2024-05-24 - ContentBriefsPage useMemo Optimization
+**Learning:** React re-renders run derived data calculations again. In components where an expensive O(N) or worse calculation is done on variables from state (like searching and grouping), failing to use `useMemo` or improperly combining them causes O(N) performance hits whenever any state changes (like opening a modal). Additionally, replacing a `.filter()` followed by `.reduce().filter()` with a single `useMemo` block containing a unified iteration improves the computational complexity.
+**Action:** Always wrap data derivations (filtering, grouping, etc) inside `useMemo` and consolidate iterations where possible, especially for derived data loops that depend on variables like search text.

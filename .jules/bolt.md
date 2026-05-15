@@ -1,0 +1,3 @@
+## 2024-05-18 - List Filtering State Coupling
+**Learning:** In components like `ProductsServicesPage.tsx`, modal form state (`form`, `featureInput`) is coupled to the same component as the main list view. This causes the entire component, including expensive O(N) `.filter()` operations on the list, to re-render on every keystroke in the modal form, leading to severe typing latency.
+**Action:** Always verify if modal/form state is co-located with list rendering. If so, aggressively memoize the list computations (e.g., `useMemo` for filtering/grouping) to isolate the expensive rendering path from the high-frequency state updates. Also, hoist operations like `.toLowerCase()` outside filter loops.

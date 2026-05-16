@@ -1,0 +1,3 @@
+## 2024-05-23 - Modal Form Re-render Bottleneck
+**Learning:** List view pages in this codebase (like CampaignsPage) often store modal form state within the same component. This architectural pattern causes the entire component structure, including expensive list filtering, to re-render on every keystroke within the modal form, leading to typing latency.
+**Action:** Always memoize expensive list computations (like filtering or grouping) using `useMemo` on these pages, and hoist static transformations (e.g., `search.toLowerCase()`) outside of loops to prevent render loop bottlenecks during form data entry.

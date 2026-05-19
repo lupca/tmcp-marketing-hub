@@ -1,0 +1,3 @@
+## 2024-05-24 - Unmemoized Render Loop Filter
+**Learning:** Found a common anti-pattern across multiple React components in this codebase: performing `items.filter()` and expensive string operations like `search.toLowerCase()` directly inside the main render function body. This leads to severe lag/latency, particularly because these components combine the main list view and a modal form in the same file, causing the main view's array to be needlessly re-filtered on every form keystroke.
+**Action:** When working on similar list+modal components, aggressively verify if `filteredItems` calculations are wrapped in `useMemo`, and hoist `toLowerCase()` conversions outside of the loop.

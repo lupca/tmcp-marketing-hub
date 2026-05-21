@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -67,7 +67,21 @@ export default function CalendarPage() {
     const remaining = 42 - cells.length;
     for (let i = 1; i <= remaining; i++) cells.push({ day: i, other: true, date: null });
 
-    const getEventsForDate = (dateStr: string) => events.filter(e => e.event_date?.startsWith(dateStr));
+    // Memoize events by date to prevent O(N) filtering for all 42 cells on every render
+    const eventsByDate = useMemo(() => {
+        const map: Record<string, InspirationEvent[]> = {};
+        events.forEach(e => {
+            if (e.event_date) {
+                // PocketBase datetimes are "YYYY-MM-DD HH:mm:ss", get first 10 chars
+                const dStr = e.event_date.substring(0, 10);
+                if (!map[dStr]) map[dStr] = [];
+                map[dStr].push(e);
+            }
+        });
+        return map;
+    }, [events]);
+
+    const getEventsForDate = (dateStr: string) => eventsByDate[dateStr] || [];
 
     const prevMonth = () => setCurrentMonth(new Date(year, month - 1));
     const nextMonth = () => setCurrentMonth(new Date(year, month + 1));

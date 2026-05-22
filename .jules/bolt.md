@@ -1,0 +1,3 @@
+## 2024-05-18 - Modal Form State Causing Parent Re-renders
+**Learning:** In list view pages where modal form state is stored in the same component (like `CustomerProfilesPage.tsx`), every keystroke in the modal causes the parent component to re-render. Without memoization, this recalculates expensive operations like O(N) array filtering in the render loop, causing significant typing latency.
+**Action:** When implementing search or filter logic in list view components that also house modal state, always wrap the `filtered` list in `useMemo` and hoist common transformations (like string lowercasing) outside the loop to ensure O(1) performance during modal typing.

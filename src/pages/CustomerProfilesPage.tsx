@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -65,7 +65,13 @@ export default function CustomerProfilesPage() {
 
     useEffect(() => { load(); }, [currentWorkspace?.id]);
 
-    const filtered = items.filter(i => i.persona_name?.toLowerCase().includes(search.toLowerCase()));
+    // ⚡ Bolt Optimization: Memoize the filtered list and hoist the search lowercase conversion
+    // This prevents O(N) string conversions and re-filtering on every keystroke when typing in the modal
+    const filtered = useMemo(() => {
+        const query = search.toLowerCase();
+        if (!query) return items;
+        return items.filter(i => i.persona_name?.toLowerCase().includes(query));
+    }, [items, search]);
 
     const openCreate = () => {
         setForm({

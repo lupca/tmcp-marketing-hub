@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -72,16 +72,37 @@ export default function ContentBriefsPage() {
 
     useEffect(() => { load(); }, [load]);
 
-    const filtered = items.filter(i =>
-        i.angle_name?.toLowerCase().includes(search.toLowerCase()) ||
-        i.funnel_stage?.toLowerCase().includes(search.toLowerCase()) ||
-        i.psychological_angle?.toLowerCase().includes(search.toLowerCase())
-    );
+    // ⚡ Bolt: Replaced O(N*M) nested filter grouping with a single-pass O(N) loop
+    const { groupedByStage, filteredCount } = useMemo(() => {
+        const searchLower = search.toLowerCase();
 
-    const groupedByStage = FUNNEL_STAGES.reduce((acc, stage) => {
-        acc[stage] = filtered.filter(i => i.funnel_stage === stage);
-        return acc;
-    }, {} as Record<string, ContentBrief[]>);
+        // Initialize groups safely
+        const groups = FUNNEL_STAGES.reduce((acc, stage) => {
+            acc[stage] = [];
+            return acc;
+        }, {} as Record<string, ContentBrief[]>);
+
+        let count = 0;
+
+        for (const item of items) {
+            const matchesSearch = !searchLower || (
+                item.angle_name?.toLowerCase().includes(searchLower) ||
+                item.funnel_stage?.toLowerCase().includes(searchLower) ||
+                item.psychological_angle?.toLowerCase().includes(searchLower)
+            );
+
+            if (matchesSearch) {
+                count++;
+                // Safe grouping check
+                const stage = item.funnel_stage || '';
+                if (FUNNEL_STAGES.includes(stage as any)) {
+                    groups[stage].push(item);
+                }
+            }
+        }
+
+        return { groupedByStage: groups, filteredCount: count };
+    }, [items, search]);
 
     const toggleStage = (stage: string) => {
         setCollapsedStages(prev => ({ ...prev, [stage]: !prev[stage] }));
@@ -235,7 +256,7 @@ export default function ContentBriefsPage() {
                     <div className="flex justify-center p-12">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                     </div>
-                ) : filtered.length === 0 ? (
+                ) : filteredCount === 0 ? (
                     <div className="flex flex-col items-center justify-center p-12 text-center text-gray-500">
                         <FileText size={48} className="mb-4 text-gray-300" />
                         <h3 className="text-lg font-medium text-gray-900">No content briefs yet</h3>

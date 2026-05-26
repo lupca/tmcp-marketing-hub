@@ -1,0 +1,3 @@
+## 2024-05-19 - React.useMemo performance optimization
+**Learning:** Memoization of list filtration results based on a complex search query in React significantly enhances typing responsiveness in lists with heavy inline item details (e.g., `BrandIdentitiesPage.tsx`).
+**Action:** When working on lists that contain complex item cards inside a page component that manages the list view state, always verify that the `.filter()` operation on the items is memoized via `useMemo` so that only the underlying search dependency changes trigger a recompute, saving CPU cycles when opening dialogs or updating non-search states.

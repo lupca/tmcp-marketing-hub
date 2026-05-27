@@ -1,0 +1,3 @@
+## 2024-05-24 - Typing latency due to unmemoized list filtering in modal
+**Learning:** In list view pages (e.g., `ProductsServicesPage`), storing modal form state within the same component causes the entire component structure, including list filtering, to re-render on every keystroke within the modal form. This leads to typing latency, especially with complex list computations.
+**Action:** It is critical to memoize expensive list computations (like filtering) using `useMemo` on these pages and hoist common transformations like `.toLowerCase()` outside the `.filter()` loop to prevent significant typing latency and improve performance.

@@ -1,0 +1,3 @@
+## 2025-02-14 - Modal Forms and List Filtering Re-renders
+**Learning:** In list view pages (like `CampaignsPage`) where modal forms manage state in the same component, every keystroke in the modal form updates component state, causing a full re-render including expensive list filtering operations. The O(N) array filtering and string manipulations during render block the main thread and create severe typing latency.
+**Action:** Always memoize expensive calculations (like `filtered` lists) with `useMemo` and hoist redundant string allocations (like `search.toLowerCase()`) outside the loop in these mixed-concern components to decouple form input performance from list size.

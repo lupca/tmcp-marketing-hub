@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import pb from '../lib/pocketbase';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { useToast } from '../components/Toast';
@@ -65,7 +65,13 @@ export default function CustomerProfilesPage() {
 
     useEffect(() => { load(); }, [currentWorkspace?.id]);
 
-    const filtered = items.filter(i => i.persona_name?.toLowerCase().includes(search.toLowerCase()));
+    // ⚡ Bolt Optimization: Memoize the filtered list calculation to prevent O(N) array filtering
+    // on every modal form keystroke. Extracted search.toLowerCase() outside the filter loop
+    // to prevent redundant string allocations per item.
+    const filtered = useMemo(() => {
+        const query = search.toLowerCase();
+        return items.filter(i => i.persona_name?.toLowerCase().includes(query));
+    }, [items, search]);
 
     const openCreate = () => {
         setForm({
